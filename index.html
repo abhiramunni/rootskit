@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RootsKit — Your Family Tree, Kept at Home</title>
+<meta name="description" content="Draw your family tree generation by generation, work out exactly how two relatives are related, never miss a family birthday, and keep the stories elders tell — all on your device, no account.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a12;--ink2:#5d4636;--bronze:#a9712f;--amber:#e8a33d;--terra:#b5502a;--gold:#c99a3c;--card:#fffaf0;--line:#e2cfb2;--dark:#241407;--good:#5c7a3a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:1rem;padding:.65rem .8rem;border:1.5px solid var(--line);border-radius:12px;background:#fffdf7;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--amber);border-color:var(--amber)}
+label{font-size:.82rem;font-weight:700;color:var(--ink2);display:block;margin-bottom:.3rem}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* intro */
+#intro{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 110%,#5a3312,#241407 65%);color:#faf3e7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .7s;padding:24px}
+#intro.gone{opacity:0;pointer-events:none}
+#intro svg{width:150px;height:150px}
+#intro .branch{stroke-dasharray:300;stroke-dashoffset:300;animation:grow 2.2s ease forwards}
+#intro .branch2{animation-delay:.5s}#intro .branch3{animation-delay:1s}
+#intro .leaf{opacity:0;animation:leafin .6s ease forwards}
+@keyframes grow{to{stroke-dashoffset:0}}
+@keyframes leafin{to{opacity:1}}
+#intro h1{font-size:clamp(2.6rem,8vw,4.5rem);font-weight:900;letter-spacing:.01em}
+#intro h1 span{display:inline-block;opacity:0;transform:translateY(24px);animation:rise .7s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+#intro p{color:#e8cf9f;max-width:460px;margin-top:8px}
+#introBar{width:220px;height:5px;background:#4a2c14;border-radius:99px;margin-top:28px;overflow:hidden}
+#introBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));animation:fill 3.6s linear forwards}
+@keyframes fill{to{width:100%}}
+#intro small{margin-top:14px;color:#b98d55;letter-spacing:.14em;text-transform:uppercase;font-size:.7rem}
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(36,20,7,.94);backdrop-filter:blur(8px);color:#faf3e7}
+header .wrap{display:flex;align-items:center;gap:18px;padding-top:12px;padding-bottom:12px}
+.logo{font-family:Fraunces,serif;font-weight:900;font-size:1.45rem;display:flex;align-items:center;gap:9px;color:#faf3e7;text-decoration:none}
+.logo svg{width:30px;height:30px}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#e8cf9f;text-decoration:none;font-size:.88rem;font-weight:600;padding:7px 11px;border-radius:99px}
+nav a:hover{background:#3d2410;color:#fff}
+/* hero */
+.hero{position:relative;overflow:hidden;background:var(--dark);color:#faf3e7}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(36,20,7,.92) 30%,rgba(36,20,7,.25))}
+.hero .wrap{position:relative;padding:72px 20px 64px}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--amber)}
+.hero h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.05;font-weight:900;max-width:640px;margin:12px 0}
+.hero h1 em{color:var(--amber);font-style:italic}
+.hero p.lede{max-width:560px;color:#f0ddba;font-size:1.08rem}
+.hero .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{background:linear-gradient(135deg,var(--amber),var(--terra));color:#fff;border:none;padding:13px 24px;border-radius:99px;font-weight:800;font-size:.98rem;box-shadow:0 8px 24px rgba(181,80,42,.4);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:rgba(250,243,231,.12);border:1.5px solid rgba(250,243,231,.5);box-shadow:none;color:#faf3e7}
+.btn.plain{background:var(--dark);box-shadow:none}
+.btn.small{padding:9px 17px;font-size:.88rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;max-width:760px}
+.stat{background:rgba(250,243,231,.1);border:1px solid rgba(250,243,231,.25);border-radius:18px;padding:16px;backdrop-filter:blur(6px)}
+.stat b{font-family:Fraunces,serif;font-size:2rem;display:block;line-height:1}
+.stat span{font-size:.8rem;color:#e8cf9f;font-weight:600}
+/* sections */
+section{padding:58px 0 8px}
+.sec-head{max-width:720px;margin-bottom:26px}
+.sec-head h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;line-height:1.12}
+.sec-head p{color:var(--ink2);margin-top:8px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 10px 30px rgba(90,51,18,.08)}
+.helper{font-size:.88rem;color:var(--ink2)}
+/* tree */
+.tree-tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;align-items:end}
+.tree-tools .grow{flex:1;min-width:220px}
+#treeScroll{overflow-x:auto;padding:6px 2px 18px}
+#tree{display:flex;gap:0;align-items:stretch;min-width:min-content}
+.gen-col{display:flex;flex-direction:column;gap:16px;padding:0 26px;position:relative;justify-content:center}
+.gen-col:first-child{padding-left:2px}
+.gen-col h3{text-align:center;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--bronze);font-family:Inter,sans-serif;font-weight:800}
+.gen-col:not(:last-child)::after{content:"";position:absolute;right:0;top:8%;height:84%;width:2px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 12px)}
+.person{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;width:196px;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative}
+.person:hover{transform:translateY(-3px);border-color:var(--amber);box-shadow:0 14px 28px rgba(90,51,18,.16)}
+.person.dim{opacity:.28}
+.person .avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-weight:900;font-size:1.15rem;color:#fff;background:linear-gradient(135deg,var(--bronze),var(--terra));margin-bottom:9px}
+.person.f .avatar{background:linear-gradient(135deg,var(--terra),#8a3b5c)}
+.person b{display:block;font-size:1rem;line-height:1.25}
+.person .years{font-size:.82rem;color:var(--ink2);font-weight:600}
+.person .place{font-size:.8rem;color:var(--bronze);font-weight:700}
+.person .tag{position:absolute;top:12px;right:12px;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--paper2);color:var(--bronze);padding:3px 8px;border-radius:99px}
+.person .tag.mem{background:#e9ddc9;color:#7a5c33}
+/* two-col layouts */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.split.wide{grid-template-columns:1.25fr .75fr}
+/* relationship */
+.rel-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end}
+.rel-vs{font-family:Fraunces,serif;font-size:1.6rem;color:var(--bronze);padding-bottom:10px}
+#relResult{margin-top:20px;background:linear-gradient(135deg,#3d2410,var(--dark));color:#faf3e7;border-radius:18px;padding:22px;display:none}
+#relResult.show{display:block;animation:rise .5s ease}
+#relResult .big{font-family:Fraunces,serif;font-size:1.55rem;font-weight:900;line-height:1.25}
+#relResult .big em{color:var(--amber)}
+#relPath{color:#e8cf9f;font-size:.92rem;margin-top:8px}
+/* birthdays */
+.bday{display:flex;align-items:center;gap:15px;padding:13px 4px;border-bottom:1px dashed var(--line)}
+.bday:last-child{border-bottom:none}
+.bday .when{width:58px;height:58px;flex:none;border-radius:16px;background:linear-gradient(160deg,var(--amber),var(--terra));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.bday .when b{font-size:1.25rem;font-family:Fraunces,serif}
+.bday .when span{font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.bday .who{flex:1}.bday .who b{display:block}.bday .who span{font-size:.85rem;color:var(--ink2)}
+.bday .in{font-weight:800;color:var(--terra);font-size:.9rem;text-align:right}
+.bday .in small{display:block;color:var(--ink2);font-weight:600}
+/* stories */
+.story{border-left:4px solid var(--amber);padding:4px 0 4px 18px;margin-bottom:20px}
+.story h3{font-size:1.15rem}
+.story .meta{font-size:.8rem;font-weight:700;color:var(--bronze);text-transform:uppercase;letter-spacing:.08em}
+.story p{color:var(--ink2);margin-top:4px}
+.story button{background:none;border:none;color:var(--terra);font-weight:700;font-size:.82rem;padding:4px 0}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form .field{margin-bottom:14px}
+/* checklist */
+.check{display:flex;gap:13px;align-items:flex-start;padding:12px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.check:last-child{border-bottom:none}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--terra);margin-top:2px}
+.check b{display:block}
+.check span{font-size:.88rem;color:var(--ink2)}
+.check.done b{text-decoration:line-through;color:var(--ink2)}
+.ring-row{display:flex;align-items:center;gap:18px;margin-bottom:8px}
+.ring{width:76px;height:76px;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.ring .track{stroke:var(--paper2)}
+.ring .fillc{stroke:var(--terra);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .6s}
+.ring text{font-family:Fraunces,serif;font-weight:900;font-size:19px;fill:var(--ink)}
+/* quiz */
+.quiz-opt{display:block;width:100%;text-align:left;background:#fffdf7;border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px;font-weight:600;transition:border-color .2s,background .2s}
+.quiz-opt:hover{border-color:var(--amber)}
+.quiz-opt.right{background:#eef3e2;border-color:var(--good)}
+.quiz-opt.wrong{background:#f9e8e0;border-color:var(--terra)}
+#quizWhy{background:var(--paper2);border-radius:14px;padding:14px 16px;font-size:.92rem;display:none;margin-bottom:14px}
+/* guides */
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.guide{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:22px;transition:transform .2s}
+.guide:hover{transform:translateY(-4px)}
+.guide .num{font-family:Fraunces,serif;font-size:2rem;font-weight:900;color:var(--amber);line-height:1}
+.guide h3{margin:10px 0 6px;font-size:1.12rem}
+.guide p{font-size:.92rem;color:var(--ink2)}
+/* photo band */
+.band{position:relative;border-radius:26px;overflow:hidden;margin-top:10px}
+.band img{width:100%;height:340px;object-fit:cover;display:block;animation:kenburns 24s ease-in-out infinite alternate}
+.band .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 28px 22px;background:linear-gradient(transparent,rgba(36,20,7,.9));color:#faf3e7}
+.band .cap h3{font-size:1.5rem}
+.band .cap p{color:#e8cf9f;font-size:.95rem;max-width:620px}
+/* drawer */
+#drawerWrap{position:fixed;inset:0;z-index:60;display:none}
+#drawerWrap.show{display:block}
+#drawerBg{position:absolute;inset:0;background:rgba(36,20,7,.55);backdrop-filter:blur(3px)}
+#drawer{position:absolute;right:0;top:0;height:100%;width:min(420px,92vw);background:var(--paper);overflow-y:auto;padding:28px;animation:slidein .35s ease;box-shadow:-20px 0 50px rgba(0,0,0,.3)}
+@keyframes slidein{from{transform:translateX(60px);opacity:0}}
+#drawer .avatar{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-weight:900;font-size:1.9rem;color:#fff;background:linear-gradient(135deg,var(--bronze),var(--terra))}
+#drawer h2{font-size:1.9rem;margin:14px 0 2px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+.kv span{color:var(--ink2);font-weight:600}.kv b{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chip{background:var(--paper2);border:1.5px solid var(--line);border-radius:99px;padding:6px 13px;font-size:.86rem;font-weight:700}
+.chip:hover{border-color:var(--amber)}
+#drawerClose{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:1.1rem;font-weight:800}
+.danger{background:none;border:1.5px solid var(--terra);color:var(--terra);border-radius:99px;padding:10px 18px;font-weight:800}
+/* coach + toast */
+#coach{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(140%);z-index:70;background:var(--dark);color:#faf3e7;border-radius:20px;padding:20px 22px;width:min(440px,92vw);box-shadow:0 24px 60px rgba(0,0,0,.4);transition:transform .5s}
+#coach.show{transform:translateX(-50%)}
+#coach h3{font-size:1.15rem;margin-bottom:4px}
+#coach p{color:#e8cf9f;font-size:.92rem}
+#coach .row{display:flex;align-items:center;gap:12px;margin-top:14px}
+#coach .dots{display:flex;gap:6px}#coach .dots i{width:8px;height:8px;border-radius:50%;background:#5a3a1c}#coach .dots i.on{background:var(--amber)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(140%);z-index:80;background:var(--dark);color:#faf3e7;padding:13px 22px;border-radius:99px;font-weight:700;transition:transform .4s;box-shadow:0 16px 40px rgba(0,0,0,.35);max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%)}
+footer{background:var(--dark);color:#e8cf9f;margin-top:70px;padding:44px 0}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer .logo{color:#faf3e7}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:860px){.split,.split.wide,.guides{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}nav{display:none}.rel-grid{grid-template-columns:1fr}.rel-vs{display:none}form .row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+  <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path class="branch" d="M60 112 V62" stroke="#e8a33d" stroke-width="5" stroke-linecap="round"/>
+    <path class="branch branch2" d="M60 78 C44 70 34 58 30 40 M60 70 C76 62 86 50 90 32 M60 62 C54 48 54 36 60 20" stroke="#c99a3c" stroke-width="4" stroke-linecap="round"/>
+    <path class="branch branch3" d="M60 112 C50 118 40 118 30 114 M60 112 C70 118 80 118 90 114" stroke="#b5502a" stroke-width="4" stroke-linecap="round"/>
+    <circle class="leaf" style="animation-delay:1.6s" cx="30" cy="36" r="7" fill="#e8a33d"/>
+    <circle class="leaf" style="animation-delay:1.8s" cx="90" cy="28" r="7" fill="#b5502a"/>
+    <circle class="leaf" style="animation-delay:2s" cx="60" cy="15" r="8" fill="#faf3e7"/>
+  </svg>
+  <h1 id="introTitle">RootsKit</h1>
+  <p>Every family is a tree. This is where yours gets drawn — generation by generation, story by story.</p>
+  <div id="introBar"><i></i></div>
+  <small>Tap anywhere to skip</small>
+</div>
+
+<header><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><path d="M60 112 V62 M60 78 C44 70 34 58 30 40 M60 70 C76 62 86 50 90 32 M60 62 C54 48 54 36 60 20" stroke="#e8a33d" stroke-width="8" stroke-linecap="round"/><circle cx="30" cy="36" r="10" fill="#e8a33d"/><circle cx="90" cy="28" r="10" fill="#b5502a"/><circle cx="60" cy="15" r="11" fill="#faf3e7"/></svg>RootsKit</a>
+  <nav>
+    <a href="#tree-sec">The tree</a><a href="#rel-sec">How related?</a><a href="#bday-sec">Birthdays</a><a href="#stories-sec">Stories</a><a href="#add-sec">Add a person</a><a href="#guides-sec">Guides</a>
+  </nav>
+</div></header>
+
+<div class="hero" id="top">
+  <img class="bg" src="rootskit-hero.webp" alt="Three generations of a family around a table with old photographs and a hand-drawn family tree" onerror="this.style.display='none'">
+  <div class="shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">Your family tree, kept at home</p>
+    <h1>Grandmother knows <em>every name.</em> Write them down before the tree forgets.</h1>
+    <p class="lede">Draw your family generation by generation, settle the “how exactly are we related?” question in one tap, never miss a birthday, and keep the stories elders tell — all on this device. No account, nothing uploaded.</p>
+    <div class="cta">
+      <button class="btn" onclick="document.getElementById('tree-sec').scrollIntoView({behavior:'smooth'})">See the tree</button>
+      <button class="btn ghost" onclick="document.getElementById('add-sec').scrollIntoView({behavior:'smooth'})">Add a person</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statPeople">11</b><span>people on the tree</span></div>
+      <div class="stat"><b id="statGens">4</b><span>generations deep</span></div>
+      <div class="stat"><b id="statLiving">10</b><span>living relatives</span></div>
+      <div class="stat"><b id="statStories">3</b><span>stories kept</span></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="tree-sec" class="reveal">
+  <div class="sec-head">
+    <p class="eyebrow" style="color:var(--terra)">The tree</p>
+    <h2>Four generations, side by side</h2>
+    <p>Each column is one generation — grandparents on the left, the newest leaves on the right. Tap any person to open their page: parents, partner, children, siblings and their story. The sample family below is fictional; remove it and grow your own.</p>
+  </div>
+  <div class="tree-tools">
+    <div class="grow"><label for="searchInput">Find a relative</label><input id="searchInput" type="search" placeholder="Type a name or place — try “Kavya” or “Kochi”"></div>
+    <button class="btn plain small" id="removeSamples">Remove sample family</button>
+  </div>
+  <div class="card" style="padding:10px 6px">
+    <div id="treeScroll"><div id="tree"></div></div>
+    <p class="helper" id="treeNote" style="padding:0 18px 12px"></p>
+  </div>
+</section>
+
+<section id="rel-sec" class="reveal">
+  <div class="sec-head">
+    <p class="eyebrow" style="color:var(--terra)">Relationship finder</p>
+    <h2>“How exactly are we related?”</h2>
+    <p>Pick any two people on the tree. RootsKit walks up both family lines to the shared ancestor and names the relationship in plain words — first cousin, great-aunt, once removed, all of it.</p>
+  </div>
+  <div class="card">
+    <div class="rel-grid">
+      <div><label for="relA">First person</label><select id="relA"></select></div>
+      <div class="rel-vs">&amp;</div>
+      <div><label for="relB">Second person</label><select id="relB"></select></div>
+    </div>
+    <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn" id="relBtn">Work it out</button>
+      <button class="btn plain" id="relSwap">Swap the two</button>
+    </div>
+    <div id="relResult"><p class="big" id="relBig"></p><p id="relPath"></p></div>
+  </div>
+</section>
+
+<section id="bday-sec" class="reveal">
+  <div class="split wide">
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow" style="color:var(--terra)">Birthdays</p>
+        <h2>The next five candles</h2>
+        <p>Upcoming birthdays of living relatives, soonest first — with the age they will turn. No more “I thought it was next month.”</p>
+      </div>
+      <div class="card" id="bdayList"></div>
+    </div>
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow" style="color:var(--terra)">Ask the elders</p>
+        <h2>Eight questions, while you still can</h2>
+        <p>Tick each one off as you ask. Every answer becomes a name, a date or a story on this tree.</p>
+      </div>
+      <div class="card">
+        <div class="ring-row">
+          <svg class="ring" viewBox="0 0 80 80"><circle class="track" cx="40" cy="40" r="32"/><circle class="fillc" id="checkRing" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/><text x="40" y="47" text-anchor="middle" id="checkRingText">0/8</text></svg>
+          <p class="helper" id="checkNote">Start with one question over tea. Elders rarely need a second invitation.</p>
+        </div>
+        <div id="checkList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stories-sec" class="reveal">
+  <div class="split">
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow" style="color:var(--terra)">Story keeper</p>
+        <h2>The stories are the real inheritance</h2>
+        <p>Dates make a chart. Stories make a family. Keep the short ones here — who told it, what happened, why everyone still laughs.</p>
+      </div>
+      <div class="card" id="storyList"></div>
+    </div>
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow" style="color:var(--terra)">Add a story</p>
+        <h2>Heard one at lunch?</h2>
+        <p>Write it down in two minutes, in your own words. Future cousins will thank you.</p>
+      </div>
+      <div class="card">
+        <form id="storyForm">
+          <div class="field"><label for="storyTitle">Give it a title</label><input id="storyTitle" placeholder="The monsoon the roof leaked"></div>
+          <div class="field"><label for="storyWho">Who is it about / who told it?</label><input id="storyWho" placeholder="Lakshmi Amma"></div>
+          <div class="field"><label for="storyText">The story, briefly</label><textarea id="storyText" rows="4" placeholder="What happened, where, and the part everyone repeats…"></textarea></div>
+          <button class="btn" type="submit">Keep this story</button>
+        </form>
+      </div>
+      <div class="band" style="margin-top:22px">
+        <img src="rootskit-flatlay.webp" alt="Old family portraits in brass frames with a magnifying glass, fountain pen and a plant showing its roots" onerror="this.parentElement.style.display='none'">
+        <div class="cap"><h3>Old photos are clues</h3><p>Write names and years on the back of printed photos in pencil. In thirty years, that pencil line is gold.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="add-sec" class="reveal">
+  <div class="split wide">
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow" style="color:var(--terra)">Grow the tree</p>
+        <h2>Add a person</h2>
+        <p>Start with yourself, then parents, then grandparents. Link a parent and the new person lands in the right generation automatically. Only a name is required — fill the rest as you learn it.</p>
+      </div>
+      <div class="card">
+        <form id="addForm">
+          <div class="row">
+            <div class="field"><label for="addName">Full name *</label><input id="addName" placeholder="e.g. Devika Nair"></div>
+            <div class="field"><label for="addGender">For relationship words</label><select id="addGender"><option value="">Prefer not to say</option><option value="f">She / her (aunt, sister…)</option><option value="m">He / him (uncle, brother…)</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="addBorn">Date of birth</label><input id="addBorn" type="date"></div>
+            <div class="field"><label for="addPlace">Place they are from / live</label><input id="addPlace" placeholder="e.g. Kozhikode"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="addParent">Their parent (already on the tree)</label><select id="addParent"></select></div>
+            <div class="field"><label for="addPartner">Their partner (already on the tree)</label><select id="addPartner"></select></div>
+          </div>
+          <div class="field"><label for="addNote">One line to remember them by</label><input id="addNote" placeholder="e.g. Retired schoolteacher, famous for mango pickle"></div>
+          <button class="btn" type="submit">Add to the tree</button>
+          <p class="helper" id="addMsg" style="margin-top:10px"></p>
+        </form>
+      </div>
+    </div>
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow" style="color:var(--terra)">Family words quiz</p>
+        <h2>Second cousin? Once removed?</h2>
+        <p>Six quick questions on the words families actually use. Best score is saved on this device.</p>
+      </div>
+      <div class="card">
+        <p class="helper" id="quizMeta">Question 1 of 6 · Best score: —</p>
+        <h3 id="quizQ" style="font-size:1.25rem;margin:10px 0 16px"></h3>
+        <div id="quizOpts"></div>
+        <div id="quizWhy"></div>
+        <button class="btn plain small" id="quizNext" style="display:none">Next question</button>
+        <button class="btn plain small" id="quizRestart" style="display:none">Play again</button>
+      </div>
+      <div class="card" style="margin-top:22px">
+        <h3 style="margin-bottom:8px">Take it with you</h3>
+        <p class="helper" style="margin-bottom:14px">Copy a plain-text summary of the whole tree — paste it into a family group chat or a note. Everything here lives only in this browser.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn plain small" id="copyBtn">Copy family summary</button>
+          <button class="danger" id="eraseBtn">Erase everything</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="guides-sec" class="reveal">
+  <div class="sec-head">
+    <p class="eyebrow" style="color:var(--terra)">Plain-language guides</p>
+    <h2>How families actually get remembered</h2>
+    <p>Six short guides, no jargon. Read one, then go ask somebody something.</p>
+  </div>
+  <div class="guides" id="guideGrid"></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <a class="logo" href="#top">RootsKit</a>
+  <p style="flex:1;min-width:240px">A private family-tree keeper. Your names, dates and stories never leave this device — there is no account and no server.</p>
+  <p>Built for the next family gathering.</p>
+</div></footer>
+
+<div id="drawerWrap" aria-hidden="true">
+  <div id="drawerBg"></div>
+  <aside id="drawer" role="dialog" aria-label="Person details">
+    <button id="drawerClose" aria-label="Close">×</button>
+    <div id="drawerBody"></div>
+  </aside>
+</div>
+
+<div id="coach">
+  <h3 id="coachTitle"></h3><p id="coachText"></p>
+  <div class="row"><div class="dots" id="coachDots"></div><span style="flex:1"></span>
+  <button class="btn ghost small" id="coachSkip">Skip</button>
+  <button class="btn small" id="coachNext">Next</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+var KEY="rootskit_v1";
+function seed(){return {
+  samples:true, seen:false, checks:{}, quizBest:null,
+  people:[
+    {id:"raman",name:"Raman Nair",g:"m",born:"1938-03-14",died:"2018-11-02",place:"Palakkad",parents:[],partner:"lakshmi",note:"Railway station master; kept a diary every day for 40 years.",sample:true},
+    {id:"lakshmi",name:"Lakshmi Amma",g:"f",born:"1942-01-06",died:"",place:"Palakkad",parents:[],partner:"raman",note:"The family's memory. Knows every name, date and recipe.",sample:true},
+    {id:"suresh",name:"Suresh Nair",g:"m",born:"1965-07-21",died:"",place:"Kozhikode",parents:["raman","lakshmi"],partner:"anita",note:"Retired bank officer, weekend gardener.",sample:true},
+    {id:"priya",name:"Priya Menon",g:"f",born:"1968-09-03",died:"",place:"Kochi",parents:["raman","lakshmi"],partner:"rajan",note:"School principal; organises every family gathering.",sample:true},
+    {id:"anita",name:"Anita Suresh",g:"f",born:"1968-02-17",died:"",place:"Kozhikode",parents:[],partner:"suresh",note:"Classical singer; teaches Carnatic music on Sundays.",sample:true},
+    {id:"rajan",name:"Rajan Menon",g:"m",born:"1966-05-30",died:"",place:"Kochi",parents:[],partner:"priya",note:"Marine engineer, home every second month.",sample:true},
+    {id:"arun",name:"Arun Suresh",g:"m",born:"1992-12-11",died:"",place:"Bengaluru",parents:["suresh","anita"],partner:"divya",note:"Software engineer; the one who started this tree.",sample:true},
+    {id:"meera",name:"Meera Suresh",g:"f",born:"1995-04-25",died:"",place:"Chennai",parents:["suresh","anita"],partner:"",note:"Doctor in training; youngest of her generation.",sample:true},
+    {id:"kavya",name:"Kavya Menon",g:"f",born:"1994-08-19",died:"",place:"Kochi",parents:["priya","rajan"],partner:"",note:"Architect restoring old Kerala homes.",sample:true},
+    {id:"divya",name:"Divya Arun",g:"f",born:"1994-10-08",died:"",place:"Bengaluru",parents:[],partner:"arun",note:"Product designer; keeper of the family photo albums.",sample:true},
+    {id:"aarav",name:"Aarav Arun",g:"m",born:"2020-06-15",died:"",place:"Bengaluru",parents:["arun","divya"],partner:"",note:"Fourth generation. Currently in charge of the house cat.",sample:true}
+  ],
+  stories:[
+    {id:"s1",title:"The diary that never missed a day",who:"Raman Nair",text:"For forty years Raman wrote three lines every night — weather, work, and one good thing. The family still reads the last diary at New Year.",sample:true},
+    {id:"s2",title:"How Lakshmi met Raman",who:"Lakshmi Amma",text:"At Palakkad station in 1960, where he worked. She missed her train; he found her a seat on the next one and, family legend says, a reason to come back.",sample:true},
+    {id:"s3",title:"The mango tree court case",who:"Priya Menon",text:"Two brothers, one boundary mango tree, and a village elder who settled it by dividing the harvest — and making both families eat the first mangoes together.",sample:true}
+  ]
+};}
+var state;
+try{var raw=localStorage.getItem(KEY);state=raw?JSON.parse(raw):seed();if(!state.people)state=seed();}catch(e){state=seed();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function byId(id){for(var i=0;i<state.people.length;i++)if(state.people[i].id===id)return state.people[i];return null;}
+function firstName(p){return p.name.split(" ")[0];}
+function initials(p){var w=p.name.trim().split(/\s+/);return (w[0][0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase();}
+function parseDate(s){if(!s)return null;var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function ageOn(p,when){var b=parseDate(p.born);if(!b)return null;var end=when||new Date();var a=end.getFullYear()-b.getFullYear();var m=end.getMonth()-b.getMonth();if(m<0||(m===0&&end.getDate()<b.getDate()))a--;return a;}
+function yearsLabel(p){if(!p.born)return "dates unknown";var by=p.born.slice(0,4);if(p.died)return by+" – "+p.died.slice(0,4);return "b. "+by;}
+function childrenOf(id){return state.people.filter(function(p){return p.parents.indexOf(id)>-1;});}
+function siblingsOf(p){return state.people.filter(function(q){return q.id!==p.id&&q.parents.some(function(x){return p.parents.indexOf(x)>-1;});});}
+function baseGen(id,seen){var p=byId(id);if(!p||!p.parents.length)return 1;seen=seen||{};if(seen[id])return 1;seen[id]=1;var g=1;p.parents.forEach(function(pid){if(byId(pid))g=Math.max(g,generation(pid,seen)+1);});return g;}
+function generation(id,seen){var p=byId(id);if(!p)return 1;var g=baseGen(id,seen);if(p.partner&&byId(p.partner))g=Math.max(g,baseGen(p.partner,{}));return g;}
+function ancestors(id){var map={},queue=[[id,0]];while(queue.length){var cur=queue.shift();if(map[cur[0]]!==undefined&&map[cur[0]]<=cur[1])continue;map[cur[0]]=cur[1];var p=byId(cur[0]);if(p)p.parents.forEach(function(pid){if(byId(pid))queue.push([pid,cur[1]+1]);});}return map;}
+function ordinal(n){return ["","first","second","third","fourth","fifth"][n]||(n+"th");}
+function gendered(p,m,f,n){return p.g==="m"?m:(p.g==="f"?f:n);}
+function relation(aId,bId){
+  var a=byId(aId),b=byId(bId);if(!a||!b)return null;
+  if(aId===bId)return{label:firstName(a)+" is the same person",path:"Pick two different people to see how they connect."};
+  if(a.partner===bId||b.partner===aId)return{label:firstName(a)+" is "+firstName(b)+"'s "+gendered(a,"husband","wife","spouse"),path:"They are partners on the tree."};
+  var aa=ancestors(aId),bb=ancestors(bId),best=null;
+  Object.keys(aa).forEach(function(id){if(bb[id]!==undefined){var score=aa[id]+bb[id];if(!best||score<best.score)best={id:id,da:aa[id],db:bb[id],score:score};}});
+  if(!best)return{label:"No blood link found yet",path:firstName(a)+" and "+firstName(b)+" share no ancestor on this tree. Add the missing parents and try again."};
+  var da=best.da,db=best.db,common=byId(best.id),label;
+  if(da===0){label=firstName(a)+" is "+firstName(b)+"'s "+(db===1?gendered(a,"father","mother","parent"):db===2?gendered(a,"grandfather","grandmother","grandparent"):db===3?gendered(a,"great-grandfather","great-grandmother","great-grandparent"):"ancestor "+db+" generations up");}
+  else if(db===0){label=firstName(a)+" is "+firstName(b)+"'s "+(da===1?gendered(a,"son","daughter","child"):da===2?gendered(a,"grandson","granddaughter","grandchild"):da===3?gendered(a,"great-grandson","great-granddaughter","great-grandchild"):"descendant "+da+" generations down");}
+  else if(da===1&&db===1){label=firstName(a)+" is "+firstName(b)+"'s "+gendered(a,"brother","sister","sibling");}
+  else if(da===1){label=firstName(a)+" is "+firstName(b)+"'s "+(db===2?gendered(a,"uncle","aunt","aunt/uncle"):gendered(a,"great-uncle","great-aunt","great-aunt/uncle"));}
+  else if(db===1){label=firstName(a)+" is "+firstName(b)+"'s "+(da===2?gendered(a,"nephew","niece","niece/nephew"):gendered(a,"great-nephew","great-niece","great-niece/nephew"));}
+  else{var deg=Math.min(da,db)-1,rem=Math.abs(da-db);label=firstName(a)+" is "+firstName(b)+"'s "+ordinal(deg)+" cousin"+(rem===1?" once removed":rem===2?" twice removed":rem>2?" "+rem+" times removed":"");}
+  var path;
+  if(da===0||db===0){path="Direct line: "+(da===0?firstName(a):firstName(b))+" sits "+Math.max(da,db)+(Math.max(da,db)===1?" generation":" generations")+" above "+(da===0?firstName(b):firstName(a))+" on the tree.";}
+  else{path="Shared ancestor: "+common.name+". "+firstName(a)+" is "+da+(da===1?" generation":" generations")+" below them; "+firstName(b)+" is "+db+(db===1?" generation":" generations")+" below them.";}
+  return{label:label,path:path};
+}
+function upcomingBirthdays(){
+  var today=new Date();today.setHours(0,0,0,0);
+  return state.people.filter(function(p){return p.born&&!p.died;}).map(function(p){
+    var b=parseDate(p.born);var next=new Date(today.getFullYear(),b.getMonth(),b.getDate());
+    if(next<today)next=new Date(today.getFullYear()+1,b.getMonth(),b.getDate());
+    var days=Math.round((next-today)/86400000);
+    return{p:p,next:next,days:days,turning:next.getFullYear()-b.getFullYear()};
+  }).sort(function(x,y){return x.days-y.days;});
+}
+var CHECKS=[
+ ["Full names of all four grandparents","Including maiden names and the villages they came from."],
+ ["Where the family lived before this town","Migration stories explain half the tree."],
+ ["The oldest photograph — who is in it?","Names, year, place. Pencil it on the back."],
+ ["How your parents met","The version they tell, and the version siblings tell."],
+ ["A recipe only one person makes right","Write the measurements before they are 'a little of this'."],
+ ["The house everyone grew up in","Draw it from memory together; label every room."],
+ ["Names that repeat in the family","Repeated names usually honour someone — find out who."],
+ ["One hard year, and how they got through","The story future generations will need most."]
+];
+var GUIDES=[
+ ["Start with the living","Interview the oldest living relative first. One afternoon with a grandmother can fill three generations — names, villages, who married whom. Record audio on your phone, with permission."],
+ ["Dates: exact, then honest","A full date is best, a year is fine, 'around 1962' is honest. Never invent precision. Note where each date came from — a document, a memory, a guess."],
+ ["Photos are documents","Scan or photograph old prints before they fade. Ask who is in each one while someone still knows. An unnamed face becomes anonymous within one generation."],
+ ["Cousins, decoded","Children of siblings are first cousins. Their children are second cousins to each other. 'Once removed' just means the two people are one generation apart."],
+ ["Keep two copies","This app stores everything in one browser. Copy the family summary somewhere safe — a note, an email to yourself, a printed page in the photo album."],
+ ["Ask at gatherings","Weddings and festivals put the whole tree in one room. Bring three questions and a phone. Ten minutes of asking beats ten years of wondering."]
+];
+var QUIZ=[
+ {q:"Your mother's sister is your…",opts:["Aunt","Great-aunt","First cousin","Grandmother"],a:0,why:"A parent's sibling is an aunt or uncle. Their children are your first cousins."},
+ {q:"You and your first cousin's child are…",opts:["Second cousins","First cousins once removed","Siblings","Unrelated"],a:1,why:"Same cousin degree (first), but one generation apart — that gap is the 'once removed'."},
+ {q:"Your father's father is your…",opts:["Great-grandfather","Uncle","Paternal grandfather","Grand-uncle"],a:2,why:"Father's father is the paternal grandfather; mother's father is the maternal grandfather."},
+ {q:"Two people who share grandparents but not parents are…",opts:["Half-siblings","First cousins","Second cousins","In-laws"],a:1,why:"Shared grandparents, different parents — the classic first cousins."},
+ {q:"Your grandmother's brother is your…",opts:["Great-uncle","Uncle","Cousin","Grandfather"],a:0,why:"A grandparent's sibling is a great-aunt or great-uncle."},
+ {q:"'Once removed' in a cousin relationship means…",opts:["They moved abroad","A family quarrel","One generation apart","Married into the family"],a:2,why:"Removal counts generations between the two cousins, nothing more dramatic."}
+];
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},3200);}
+function renderStats(){
+  $("statPeople").textContent=state.people.length;
+  var gens=state.people.length?Math.max.apply(null,state.people.map(function(p){return generation(p.id);})):0;
+  $("statGens").textContent=gens;
+  $("statLiving").textContent=state.people.filter(function(p){return !p.died;}).length;
+  $("statStories").textContent=state.stories.length;
+}
+function renderTree(){
+  var q=($("searchInput").value||"").trim().toLowerCase();
+  var gens={};state.people.forEach(function(p){var g=generation(p.id);(gens[g]=gens[g]||[]).push(p);});
+  var keys=Object.keys(gens).map(Number).sort(function(a,b){return a-b;});
+  var labels=["","Generation one","Generation two","Generation three","Generation four","Generation five","Generation six"];
+  var html=keys.map(function(g){
+    var cards=gens[g].slice().sort(function(a,b){return (a.born||"9999")<(b.born||"9999")?-1:1;}).map(function(p){
+      var dim=q&&p.name.toLowerCase().indexOf(q)<0&&(p.place||"").toLowerCase().indexOf(q)<0;
+      return '<button class="person '+(p.g||"")+(dim?" dim":"")+'" data-person="'+p.id+'">'
+        +(p.died?'<span class="tag mem">In memory</span>':'<span class="tag">Age '+(ageOn(p)===null?"—":ageOn(p))+'</span>')
+        +'<span class="avatar">'+initials(p)+'</span><b>'+esc(p.name)+'</b>'
+        +'<span class="years">'+yearsLabel(p)+'</span><br><span class="place">'+esc(p.place||"")+'</span></button>';
+    }).join("");
+    return '<div class="gen-col"><h3>'+(labels[g]||("Generation "+g))+'</h3>'+cards+'</div>';
+  }).join("");
+  $("tree").innerHTML=html||'<p class="helper" style="padding:20px">The tree is empty. Add the first person below — start with yourself.</p>';
+  var oldest=state.people.filter(function(p){return p.born&&!p.died;}).sort(function(a,b){return a.born<b.born?-1:1;})[0];
+  var places={};state.people.forEach(function(p){if(p.place)places[p.place]=1;});
+  $("treeNote").textContent=state.people.length?("Oldest living relative: "+(oldest?oldest.name+", age "+ageOn(oldest):"—")+" · Places on this tree: "+Object.keys(places).join(", ")+"."):"";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-person]"),function(el){el.addEventListener("click",function(){openPerson(el.getAttribute("data-person"));});});
+}
+function fillSelects(){
+  var opts=state.people.slice().sort(function(a,b){return a.name<b.name?-1:1;}).map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join("");
+  var keepA=$("relA").value,keepB=$("relB").value;
+  $("relA").innerHTML=opts;$("relB").innerHTML=opts;
+  if(byId(keepA))$("relA").value=keepA;else if(byId("arun"))$("relA").value="arun";
+  if(byId(keepB))$("relB").value=keepB;else if(byId("kavya"))$("relB").value="kavya";
+  var none='<option value="">— nobody yet —</option>';
+  $("addParent").innerHTML=none+opts;$("addPartner").innerHTML=none+opts;
+}
+function renderBirthdays(){
+  var list=upcomingBirthdays().slice(0,5);
+  var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  $("bdayList").innerHTML=list.length?list.map(function(x){
+    return '<div class="bday"><div class="when"><b>'+x.next.getDate()+'</b><span>'+months[x.next.getMonth()]+'</span></div>'
+      +'<div class="who"><b>'+esc(x.p.name)+'</b><span>Turns '+x.turning+(x.p.place?" · "+esc(x.p.place):"")+'</span></div>'
+      +'<div class="in">'+(x.days===0?"Today!":x.days===1?"Tomorrow":"in "+x.days+" days")+'<small>'+x.next.getFullYear()+'</small></div></div>';
+  }).join(""):'<p class="helper">Add birth dates and upcoming birthdays will appear here.</p>';
+}
+function renderChecks(){
+  var done=CHECKS.filter(function(c,i){return state.checks[i];}).length;
+  $("checkList").innerHTML=CHECKS.map(function(c,i){
+    return '<label class="check'+(state.checks[i]?" done":"")+'"><input type="checkbox" data-check="'+i+'"'+(state.checks[i]?" checked":"")+'><span><b>'+c[0]+'</b><span>'+c[1]+'</span></span></label>';
+  }).join("");
+  $("checkRing").style.strokeDashoffset=String(201-(201*done/CHECKS.length));
+  $("checkRingText").textContent=done+"/"+CHECKS.length;
+  $("checkNote").textContent=done===0?"Start with one question over tea. Elders rarely need a second invitation.":done===CHECKS.length?"All eight asked. Your tree just got much richer — now write the answers into it.":done+" of 8 asked. The next family visit is your chance for one more.";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-check]"),function(el){el.addEventListener("change",function(){state.checks[el.getAttribute("data-check")]=el.checked;save();renderChecks();});});
+}
+function renderStories(){
+  $("storyList").innerHTML=state.stories.length?state.stories.map(function(s){
+    return '<article class="story"><p class="meta">'+esc(s.who||"Family story")+'</p><h3>'+esc(s.title)+'</h3><p>'+esc(s.text)+'</p><button data-del-story="'+s.id+'">Remove this story</button></article>';
+  }).join(""):'<p class="helper">No stories yet. The first one is usually the best one — ask an elder what the old house was like.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del-story]"),function(el){el.addEventListener("click",function(){
+    state.stories=state.stories.filter(function(s){return s.id!==el.getAttribute("data-del-story");});save();renderStories();renderStats();toast("Story removed.");
+  });});
+}
+function renderGuides(){
+  $("guideGrid").innerHTML=GUIDES.map(function(g,i){return '<article class="guide"><div class="num">'+(i+1)+'</div><h3>'+g[0]+'</h3><p>'+g[1]+'</p></article>';}).join("");
+}
+function chipRow(title,people){
+  if(!people.length)return "";
+  return '<h3 style="margin:18px 0 4px;font-size:1.05rem">'+title+'</h3><div class="chips">'+people.map(function(p){return '<button class="chip" data-chip="'+p.id+'">'+esc(p.name)+'</button>';}).join("")+'</div>';
+}
+function openPerson(id){
+  var p=byId(id);if(!p)return;
+  var parents=p.parents.map(byId).filter(Boolean);
+  var partner=p.partner?byId(p.partner):null;
+  var kids=childrenOf(id),sibs=siblingsOf(p);
+  var age=p.died?ageOn(p,parseDate(p.died)):ageOn(p);
+  $("drawerBody").innerHTML=
+    '<div class="avatar">'+initials(p)+'</div><h2>'+esc(p.name)+'</h2>'
+    +'<p class="helper">Generation '+generation(id)+' on this tree'+(p.sample?" · sample person":"")+'</p>'
+    +'<div style="margin-top:16px">'
+    +'<div class="kv"><span>Born</span><b>'+(p.born?p.born:"unknown")+'</b></div>'
+    +(p.died?'<div class="kv"><span>Passed away</span><b>'+p.died+' (age '+age+')</b></div>':'<div class="kv"><span>Age today</span><b>'+(age===null?"unknown":age)+'</b></div>')
+    +'<div class="kv"><span>Place</span><b>'+esc(p.place||"—")+'</b></div>'
+    +'</div>'
+    +(p.note?'<p style="margin:16px 0;color:var(--ink2)">'+esc(p.note)+'</p>':"")
+    +chipRow("Parents",parents)
+    +(partner?chipRow("Partner",[partner]):"")
+    +chipRow("Children",kids)
+    +chipRow("Siblings",sibs)
+    +'<div style="margin-top:26px;display:flex;gap:10px;flex-wrap:wrap">'
+    +'<button class="btn plain small" id="drawerRel">How are they related to…</button>'
+    +'<button class="danger" id="drawerDelete">Remove from tree</button></div>';
+  $("drawerWrap").classList.add("show");$("drawerWrap").setAttribute("aria-hidden","false");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-chip]"),function(el){el.addEventListener("click",function(){openPerson(el.getAttribute("data-chip"));});});
+  $("drawerRel").addEventListener("click",function(){closeDrawer();$("relA").value=id;$("rel-sec").scrollIntoView({behavior:"smooth"});toast(firstName(p)+" is in the first box — pick the second person.");});
+  $("drawerDelete").addEventListener("click",function(){
+    state.people=state.people.filter(function(q){return q.id!==id;});
+    state.people.forEach(function(q){q.parents=q.parents.filter(function(x){return x!==id;});if(q.partner===id)q.partner="";});
+    save();closeDrawer();renderAll();toast(p.name+" removed from the tree.");
+  });
+}
+function closeDrawer(){$("drawerWrap").classList.remove("show");$("drawerWrap").setAttribute("aria-hidden","true");}
+function renderAll(){renderStats();renderTree();fillSelects();renderBirthdays();renderChecks();renderStories();}
+/* events */
+$("searchInput").addEventListener("input",renderTree);
+$("drawerClose").addEventListener("click",closeDrawer);
+$("drawerBg").addEventListener("click",closeDrawer);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer();});
+function showRelation(){
+  var r=relation($("relA").value,$("relB").value);if(!r)return;
+  $("relBig").innerHTML=esc(r.label).replace(/(first cousin[^.]*|second cousin[^.]*|third cousin[^.]*|great-grandfather|great-grandmother|great-grandparent|grandfather|grandmother|grandparent|father|mother|parent|son|daughter|child|grandson|granddaughter|grandchild|brother|sister|sibling|uncle|aunt|nephew|niece|husband|wife|spouse)/,"<em>$1</em>");
+  $("relPath").textContent=r.path;
+  $("relResult").classList.add("show");
+}
+$("relBtn").addEventListener("click",showRelation);
+$("relSwap").addEventListener("click",function(){var t=$("relA").value;$("relA").value=$("relB").value;$("relB").value=t;showRelation();});
+$("removeSamples").addEventListener("click",function(){
+  if(!state.samples){toast("The sample family is already removed.");return;}
+  var before=state.people.length;
+  state.people=state.people.filter(function(p){return !p.sample;});
+  var ids={};state.people.forEach(function(p){ids[p.id]=1;});
+  state.people.forEach(function(p){p.parents=p.parents.filter(function(x){return ids[x];});if(p.partner&&!ids[p.partner])p.partner="";});
+  state.stories=state.stories.filter(function(s){return !s.sample;});
+  state.samples=false;save();renderAll();
+  toast(before>state.people.length?"Sample family removed. Your own people stayed.":"Sample family removed — the tree is yours now.");
+});
+$("storyForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var title=$("storyTitle").value.trim(),text=$("storyText").value.trim();
+  if(!title||!text){toast("Give the story a title and a few lines first.");return;}
+  state.stories.unshift({id:"st"+Date.now(),title:title,who:$("storyWho").value.trim(),text:text,sample:false});
+  save();renderStories();renderStats();
+  $("storyTitle").value="";$("storyWho").value="";$("storyText").value="";
+  toast("Story kept. Future cousins say thanks.");
+});
+$("addForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("addName").value.trim();
+  if(!name){$("addMsg").textContent="A name is the one thing we need — everything else can come later.";return;}
+  var parent=$("addParent").value,partner=$("addPartner").value;
+  var parents=parent?[parent]:[];
+  if(parent){var pp=byId(parent);if(pp&&pp.partner&&byId(pp.partner))parents.push(pp.partner);}
+  var id="p"+Date.now();
+  state.people.push({id:id,name:name,g:$("addGender").value,born:$("addBorn").value,died:"",place:$("addPlace").value.trim(),parents:parents,partner:partner,note:$("addNote").value.trim(),sample:false});
+  if(partner){var pt=byId(partner);if(pt)pt.partner=id;}
+  save();renderAll();
+  $("addName").value="";$("addBorn").value="";$("addPlace").value="";$("addNote").value="";$("addGender").value="";
+  $("addMsg").textContent=name+" joined the tree in generation "+generation(id)+". Tap their card to see their page.";
+  toast(name+" added to the tree.");
+});
+$("copyBtn").addEventListener("click",function(){
+  var lines=["Our family tree (RootsKit)",""];
+  var gens={};state.people.forEach(function(p){var g=generation(p.id);(gens[g]=gens[g]||[]).push(p);});
+  Object.keys(gens).map(Number).sort(function(a,b){return a-b;}).forEach(function(g){
+    lines.push("Generation "+g+":");
+    gens[g].forEach(function(p){lines.push("  - "+p.name+" ("+yearsLabel(p)+(p.place?", "+p.place:"")+")"+(p.note?" — "+p.note:""));});
+  });
+  if(state.stories.length){lines.push("","Stories we keep:");state.stories.forEach(function(s){lines.push("  - "+s.title+(s.who?" ("+s.who+")":""));});}
+  var text=lines.join("\n");
+  function done(){toast("Family summary copied — paste it anywhere.");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){toast("Copy was blocked by the browser.");}document.body.removeChild(ta);}
+});
+var eraseArmed=false;
+$("eraseBtn").addEventListener("click",function(){
+  if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){eraseArmed=false;$("eraseBtn").textContent="Erase everything";},4000);return;}
+  state={samples:false,seen:true,checks:{},quizBest:null,people:[],stories:[]};
+  save();renderAll();eraseArmed=false;this.textContent="Erase everything";
+  toast("Everything erased. A clean page for your own tree.");
+});
+/* quiz */
+var quizI=0,quizScore=0,quizAnswered=false;
+function renderQuiz(){
+  quizAnswered=false;
+  $("quizMeta").textContent="Question "+(quizI+1)+" of "+QUIZ.length+" · Score "+quizScore+" · Best score: "+(state.quizBest===null?"—":state.quizBest+" / "+QUIZ.length);
+  $("quizQ").textContent=QUIZ[quizI].q;
+  $("quizWhy").style.display="none";$("quizNext").style.display="none";$("quizRestart").style.display="none";
+  $("quizOpts").innerHTML=QUIZ[quizI].opts.map(function(o,i){return '<button class="quiz-opt" data-opt="'+i+'">'+esc(o)+'</button>';}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-opt]"),function(el){el.addEventListener("click",function(){
+    if(quizAnswered)return;quizAnswered=true;
+    var pick=+el.getAttribute("data-opt"),right=QUIZ[quizI].a;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-opt]"),function(b,i){if(i===right)b.classList.add("right");else if(i===pick)b.classList.add("wrong");});
+    if(pick===right)quizScore++;
+    $("quizWhy").textContent=(pick===right?"Correct. ":"Not quite. ")+QUIZ[quizI].why;
+    $("quizWhy").style.display="block";
+    if(quizI<QUIZ.length-1)$("quizNext").style.display="inline-block";
+    else{
+      if(state.quizBest===null||quizScore>state.quizBest){state.quizBest=quizScore;save();}
+      $("quizMeta").textContent="Finished · Score "+quizScore+" / "+QUIZ.length+" · Best score: "+state.quizBest+" / "+QUIZ.length;
+      $("quizRestart").style.display="inline-block";
+    }
+  });});
+}
+$("quizNext").addEventListener("click",function(){quizI++;renderQuiz();});
+$("quizRestart").addEventListener("click",function(){quizI=0;quizScore=0;renderQuiz();});
+/* coach */
+var COACH=[
+ ["This is a sample family","Eleven fictional relatives across four generations, so you can see how everything works. Remove them when you are ready to grow your own tree."],
+ ["Tap any person","Their page shows parents, partner, children and siblings. The relationship finder below names exactly how any two people connect."],
+ ["Start with one elder","Use the eight questions, add people as you learn names, and keep the stories. Ten minutes at a family gathering fills half a tree."]
+];
+var coachI=0;
+function showCoach(){
+  if(coachI>=COACH.length){$("coach").classList.remove("show");state.seen=true;save();return;}
+  $("coachTitle").textContent=COACH[coachI][0];$("coachText").textContent=COACH[coachI][1];
+  $("coachDots").innerHTML=COACH.map(function(c,i){return '<i class="'+(i===coachI?"on":"")+'"></i>';}).join("");
+  $("coachNext").textContent=coachI===COACH.length-1?"Start exploring":"Next";
+  $("coach").classList.add("show");
+}
+$("coachNext").addEventListener("click",function(){coachI++;showCoach();});
+$("coachSkip").addEventListener("click",function(){coachI=COACH.length;showCoach();});
+/* intro + reveal */
+(function(){
+  var title=$("introTitle"),text=title.textContent;title.innerHTML=text.split("").map(function(c,i){return '<span style="animation-delay:'+(0.15+i*0.07)+'s">'+c+'</span>';}).join("");
+  var intro=$("intro"),quick=state.seen;
+  if(quick){var bar=intro.querySelector("#introBar i");if(bar)bar.style.animationDuration="0.9s";}
+  var closed=false;
+  function close(){if(closed)return;closed=true;intro.classList.add("gone");setTimeout(function(){intro.style.display="none";if(!state.seen)showCoach();},750);}
+  intro.addEventListener("click",close);
+  intro.addEventListener("keydown",close);
+  setTimeout(close,quick?1100:4000);
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});},{threshold:0.08});
+    Array.prototype.forEach.call(document.querySelectorAll(".reveal"),function(el){io.observe(el);});
+  }else{Array.prototype.forEach.call(document.querySelectorAll(".reveal"),function(el){el.classList.add("in");});}
+})();
+renderGuides();renderAll();renderQuiz();
+</script>
+</body>
+</html>
