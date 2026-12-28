@@ -1,0 +1,27 @@
+RootsKit — file manifest
+
+.gitignore
+.nojekyll
+404.html
+BIRTHDAYS.md
+CHANGELOG.md
+CONTRIBUTING.md
+COUSINS.md
+DATES.md
+FAQ.md
+INTERVIEWING-ELDERS.md
+LICENSE
+MANIFEST.txt
+PHOTOS.md
+PRIVACY.md
+README.md
+RELATIONSHIPS.md
+SECURITY.md
+STORIES.md
+favicon.svg
+index.html
+qa-test.js
+robots.txt
+rootskit-flatlay.webp
+rootskit-hero.webp
+sitemap.xml
